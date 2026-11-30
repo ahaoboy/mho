@@ -3,6 +3,7 @@
 use clap::Parser;
 use mho::cli::Cli;
 use mho::cli::commands::handle;
+use mho::config::{MhoConfig, get_config_path};
 use mho::error::Result;
 use mho::log::{LogConfig, init_logger};
 use mho::{log_error, log_info};
@@ -84,6 +85,19 @@ async fn main() {
 
 /// Initialize the logging system
 fn init_logging() -> Result<()> {
+    // Logging is opt-in. Skip when no config exists yet (keeps `--help`,
+    // `completions`, etc. from creating files), and treat an unreadable config
+    // as disabled so `run` reports the actual configuration error.
+    if !get_config_path().exists() {
+        return Ok(());
+    }
+    let Ok(app_config) = MhoConfig::load() else {
+        return Ok(());
+    };
+    if !app_config.log {
+        return Ok(());
+    }
+
     let config = LogConfig::default();
 
     init_logger(config)?;

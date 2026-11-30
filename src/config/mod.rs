@@ -42,6 +42,9 @@ pub struct MhoConfig {
     pub max_runtime_hours: u64,
 
     #[serde(default)]
+    pub log: bool,
+
+    #[serde(default)]
     pub stop_force: bool,
 
     /// Optional URL for the proxy health check performed on each `start`.
@@ -63,6 +66,7 @@ impl Default for MhoConfig {
             url: String::new(),
             stop_force: false,
             max_runtime_hours: 0,
+            log: false,
             check_url: None,
         }
     }
@@ -168,4 +172,21 @@ pub fn get_config_path() -> PathBuf {
 
 pub fn get_log_dir() -> PathBuf {
     get_config_dir().join(APP_LOG_DIR)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MhoConfig;
+
+    #[test]
+    fn log_is_disabled_by_default_and_for_legacy_configs() {
+        let config = MhoConfig::default();
+        assert!(!config.log);
+
+        let mut serialized = serde_json::to_value(config).unwrap();
+        serialized.as_object_mut().unwrap().remove("log");
+
+        let config: MhoConfig = serde_json::from_value(serialized).unwrap();
+        assert!(!config.log);
+    }
 }

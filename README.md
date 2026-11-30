@@ -239,6 +239,9 @@ Where `<mho_dir>` is the directory containing the `mho` binary (the
 parent of `mho` / `mho.exe`). This makes an installation self-contained
 and portable.
 
+Set `"log": true` in this file to enable application log files.
+Logging is disabled by default.
+
 Example configuration:
 
 ```json
